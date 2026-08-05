@@ -1,0 +1,58 @@
+[
+  {
+    "id": "MEM-101",
+    "name": "Alex Morgan",
+    "role": "Frontend Developer",
+    "department": "Engineering",
+    "avatar": "AM"
+  },
+  {
+    "id": "MEM-102",
+    "name": "Sophia Chen",
+    "role": "UI/UX Designer",
+    "department": "Design",
+    "avatar": "SC"
+  },
+  {
+    "id": "MEM-103",
+    "name": "Marcus Johnson",
+    "role": "Backend Developer",
+    "department": "Engineering",
+    "avatar": "MJ"
+  },
+  {
+    "id": "MEM-104",
+    "name": "Elena Rostova",
+    "role": "Product Manager",
+    "department": "Product",
+    "avatar": "ER"
+  },
+  {
+    "id": "MEM-105",
+    "name": "David Kim",
+    "role": "QA Engineer",
+    "department": "Engineering",
+    "avatar": "DK"
+  },
+  {
+    "id": "MEM-106",
+    "name": "Amara Patel",
+    "role": "Data Analyst",
+    "department": "Analytics",
+    "avatar": "AP"
+  },
+  {
+    "id": "MEM-107",
+    "name": "Lucas Vance",
+    "role": "DevOps Engineer",
+    "department": "Infrastructure",
+    "avatar": "LV"
+  },
+  {
+    "id": "MEM-108",
+    "name": "Zoe Hernandez",
+    "role": "Technical Writer",
+    "department": "Documentation",
+    "avatar": "ZH"
+  }
+]

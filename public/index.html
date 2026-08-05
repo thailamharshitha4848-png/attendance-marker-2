@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickCheck | Modern Attendance Marking App</title>
+  <meta name="description" content="A minimal, ultra-fast, and modern attendance marking web application for teams and classrooms.">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0284c7',
+              600: '#0284c7',
+              700: '#0369a1',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- FontAwesome Icons & Custom Styling -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- Top Navigation Header -->
+  <header class="glass-header sticky top-0 z-40 w-full px-4 lg:px-8 py-3 transition-all duration-300">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      
+      <!-- Brand Logo & Status Badge -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-500 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
+          <i class="fa-solid fa-user-check text-xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+              QuickCheck
+            </h1>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Live Dashboard
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Fast Attendance Management</p>
+        </div>
+      </div>
+
+      <!-- Center Date Selector Toolbar -->
+      <div class="flex items-center gap-2 bg-slate-200/70 dark:bg-slate-900/80 p-1.5 rounded-2xl border border-slate-300/50 dark:border-slate-800">
+        <button id="btn-today" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+          Today
+        </button>
+        <div class="flex items-center gap-2 px-2 text-slate-600 dark:text-slate-400">
+          <i class="fa-regular fa-calendar text-xs"></i>
+          <input type="date" id="attendance-date" class="bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer">
+        </div>
+      </div>
+
+      <!-- Action Buttons & Mode Toggles -->
+      <div class="flex items-center gap-2">
+        
+        <!-- Connection Status -->
+        <div id="connection-status" class="hidden sm:flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-slate-200/60 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 border border-slate-300/40 dark:border-slate-700/50">
+          <i class="fa-solid fa-server text-[10px]"></i>
+          <span id="connection-text">Connected</span>
+        </div>
+
+        <!-- Add Member Button -->
+        <button id="btn-open-add-modal" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white text-white shadow-sm flex items-center gap-2 transition transform active:scale-95">
+          <i class="fa-solid fa-plus text-xs"></i>
+          <span>Add Member</span>
+        </button>
+
+        <!-- CSV Export Button -->
+        <button id="btn-export-csv" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 flex items-center gap-2 transition transform active:scale-95">
+          <i class="fa-solid fa-file-csv text-sm"></i>
+          <span>Export CSV</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="btn-theme-toggle" class="w-9 h-9 rounded-xl flex items-center justify-center bg-slate-200/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition" title="Toggle Light/Dark Theme">
+          <i class="fa-solid fa-sun text-sm dark:hidden"></i>
+          <i class="fa-solid fa-moon text-sm hidden dark:block"></i>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto w-full px-4 lg:px-8 py-6 space-y-6 flex-1">
+
+    <!-- Metrics Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      
+      <!-- Card 1: Total Roster -->
+      <div class="glass-card rounded-2xl p-5 shadow-sm relative overflow-hidden transition-all duration-300 hover:shadow-md">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Members</p>
+            <h3 id="stat-total" class="text-3xl font-extrabold mt-1 text-slate-900 dark:text-white">0</h3>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-users"></i>
+          </div>
+        </div>
+        <div class="mt-4 flex items-center text-xs text-slate-500 dark:text-slate-400">
+          <span class="font-medium">Registered in list</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Present Count -->
+      <div class="glass-card rounded-2xl p-5 shadow-sm relative overflow-hidden transition-all duration-300 hover:shadow-md border-l-4 border-l-emerald-500">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Present</p>
+            <h3 id="stat-present" class="text-3xl font-extrabold mt-1 text-slate-900 dark:text-white">0</h3>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+        </div>
+        <div class="mt-3">
+          <div class="flex justify-between text-xs font-medium mb-1">
+            <span class="text-slate-500 dark:text-slate-400">Rate</span>
+            <span id="stat-present-pct" class="text-emerald-600 dark:text-emerald-400 font-bold">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="bar-present" class="h-full progress-bar-emerald rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Absent Count -->
+      <div class="glass-card rounded-2xl p-5 shadow-sm relative overflow-hidden transition-all duration-300 hover:shadow-md border-l-4 border-l-rose-500">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">Absent</p>
+            <h3 id="stat-absent" class="text-3xl font-extrabold mt-1 text-slate-900 dark:text-white">0</h3>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-circle-xmark"></i>
+          </div>
+        </div>
+        <div class="mt-3">
+          <div class="flex justify-between text-xs font-medium mb-1">
+            <span class="text-slate-500 dark:text-slate-400">Rate</span>
+            <span id="stat-absent-pct" class="text-rose-600 dark:text-rose-400 font-bold">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="bar-absent" class="h-full progress-bar-rose rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Late Count & Attendance Percentage -->
+      <div class="glass-card rounded-2xl p-5 shadow-sm relative overflow-hidden transition-all duration-300 hover:shadow-md border-l-4 border-l-amber-500">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Late</p>
+            <h3 id="stat-late" class="text-3xl font-extrabold mt-1 text-slate-900 dark:text-white">0</h3>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+        </div>
+        <div class="mt-3">
+          <div class="flex justify-between text-xs font-medium mb-1">
+            <span class="text-slate-500 dark:text-slate-400">Turnout Rate</span>
+            <span id="stat-turnout-pct" class="text-amber-600 dark:text-amber-400 font-bold">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="bar-late" class="h-full progress-bar-amber rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Toolbar: Search Filter & Bulk Actions -->
+    <section class="glass-card rounded-2xl p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+      
+      <!-- Left: Search Box -->
+      <div class="relative w-full md:w-80">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+        <input type="text" id="search-input" placeholder="Search by name, ID or role..." class="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-900/90 text-slate-800 dark:text-slate-200 placeholder-slate-400 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition">
+      </div>
+
+      <!-- Center: Filter Pills -->
+      <div class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
+        <button data-filter="all" class="filter-pill px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shadow-sm transition">
+          All (<span id="filter-count-all">0</span>)
+        </button>
+        <button data-filter="present" class="filter-pill px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+          Present (<span id="filter-count-present">0</span>)
+        </button>
+        <button data-filter="absent" class="filter-pill px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+          Absent (<span id="filter-count-absent">0</span>)
+        </button>
+        <button data-filter="late" class="filter-pill px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+          Late (<span id="filter-count-late">0</span>)
+        </button>
+        <button data-filter="unmarked" class="filter-pill px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+          Unmarked (<span id="filter-count-unmarked">0</span>)
+        </button>
+      </div>
+
+      <!-- Right: Bulk Actions -->
+      <div class="flex items-center gap-2 w-full md:w-auto justify-end">
+        <button id="btn-mark-all-present" class="px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-check-double text-xs"></i>
+          <span>Mark All Present</span>
+        </button>
+        <button id="btn-mark-all-absent" class="px-3 py-2 text-xs font-semibold rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-xmark text-xs"></i>
+          <span>Mark All Absent</span>
+        </button>
+        <button id="btn-reset-day" class="p-2 text-xs rounded-xl bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-300 dark:hover:bg-slate-700 transition" title="Clear/Reset Day Log">
+          <i class="fa-solid fa-rotate-left"></i>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- Main Attendance Table Container -->
+    <section class="glass-card rounded-2xl shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/50 text-[11px] uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+              <th class="py-3.5 px-5">Member / Student</th>
+              <th class="py-3.5 px-4">Role & Dept</th>
+              <th class="py-3.5 px-4 text-center">Status</th>
+              <th class="py-3.5 px-5 text-center">1-Tap Action Toggle</th>
+              <th class="py-3.5 px-4 text-right">Time Marked</th>
+              <th class="py-3.5 px-4 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="members-table-body" class="divide-y divide-slate-200/60 dark:divide-slate-800/60 text-xs">
+            <!-- Dynamic Member Rows Inserted Here by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State Indicator -->
+      <div id="empty-state" class="hidden py-16 text-center">
+        <div class="w-16 h-16 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center text-2xl mb-3">
+          <i class="fa-solid fa-user-slash"></i>
+        </div>
+        <h4 class="text-base font-bold text-slate-800 dark:text-slate-200">No members found</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">Try adjusting your search criteria or add a new team member using the button above.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-slate-200 dark:border-slate-800/80 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>QuickCheck Attendance Marking App &copy; 2026</p>
+      <div class="flex items-center gap-4 font-medium text-[11px]">
+        <span><i class="fa-solid fa-bolt text-amber-500 mr-1"></i>Ultra-Fast MVP</span>
+        <span><i class="fa-solid fa-database text-cyan-500 mr-1"></i>Auto Sync</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: Add New Member -->
+  <div id="add-member-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="glass-card bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 transform scale-95 transition-transform duration-300">
+      
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-user-plus"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Add New Member</h3>
+        </div>
+        <button id="btn-close-modal" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <form id="add-member-form" class="mt-4 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Full Name *</label>
+          <input type="text" id="input-member-name" required placeholder="e.g. Jane Doe" class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Role / Position</label>
+          <input type="text" id="input-member-role" placeholder="e.g. Software Engineer" class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Department / Group</label>
+          <input type="text" id="input-member-dept" placeholder="e.g. Engineering" class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" id="btn-cancel-modal" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition">
+            Save Member
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Floating Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Main JavaScript Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>

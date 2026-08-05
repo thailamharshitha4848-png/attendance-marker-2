@@ -1,0 +1,36 @@
+﻿{
+    "2026-08-05":  {
+                       "MEM-102":  {
+                                       "status":  "present",
+                                       "timestamp":  "09:05:42 AM"
+                                   },
+                       "MEM-104":  {
+                                       "status":  "present",
+                                       "timestamp":  "08:55:00 AM"
+                                   },
+                       "MEM-105":  {
+                                       "status":  "absent",
+                                       "timestamp":  "09:30:00 AM"
+                                   },
+                       "MEM-101":  {
+                                       "status":  "absent",
+                                       "timestamp":  "02:29:34 PM"
+                                   },
+                       "MEM-106":  {
+                                       "status":  "absent",
+                                       "timestamp":  "02:30:28 PM"
+                                   },
+                       "MEM-107":  {
+                                       "status":  "present",
+                                       "timestamp":  "02:30:30 PM"
+                                   },
+                       "MEM-108":  {
+                                       "status":  "present",
+                                       "timestamp":  "02:30:35 PM"
+                                   },
+                       "MEM-103":  {
+                                       "status":  "present",
+                                       "timestamp":  "02:30:39 PM"
+                                   }
+                   }
+}
